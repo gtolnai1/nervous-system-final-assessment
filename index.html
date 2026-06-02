@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nervous System Quiz</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom styles for smooth transitions */
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn { transition: all 0.2s ease; }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
+
+    <!-- ================= START SCREEN ================= -->
+    <div id="start-screen" class="min-h-screen flex items-center justify-center p-4 fade-in">
+        <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="bg-blue-600 p-8 text-center">
+                <i class="fa-solid fa-brain text-5xl text-white mb-4 animate-pulse"></i>
+                <h1 class="text-3xl font-bold text-white mb-2">Nervous System Mastery</h1>
+                <p class="text-blue-100 text-sm">Comprehensive Module Assessment</p>
+            </div>
+            
+            <form id="start-form" class="p-8">
+                <div class="mb-6">
+                    <label for="student-name" class="block text-sm font-medium text-slate-600 mb-2">
+                        Student Name
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-user text-slate-400"></i>
+                        </div>
+                        <input
+                            type="text"
+                            id="student-name"
+                            class="block w-full pl-10 pr-3 py-3 border border-slate-300 rounded-xl leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+                </div>
+                
+                <button
+                    type="submit"
+                    id="start-btn"
+                    class="w-full flex items-center justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all disabled:opacity-50"
+                >
+                    Start Assessment
+                    <i class="fa-solid fa-chevron-right ml-2 text-sm"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= QUIZ SCREEN ================= -->
+    <div id="quiz-screen" class="hidden min-h-screen flex flex-col items-center py-10 px-4 fade-in">
+        <div class="max-w-3xl w-full">
+            
+            <!-- Header & Progress -->
+            <div class="flex justify-between items-end mb-4 px-2">
+                <div>
+                    <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Candidate</p>
+                    <p id="display-name" class="text-lg font-bold text-blue-700"></p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-medium text-slate-500">Question <span id="current-q-num">1</span> of <span id="total-q-num">30</span></p>
+                </div>
+            </div>
+            
+            <div class="w-full bg-slate-200 rounded-full h-2 mb-8">
+                <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-10 mb-6">
+                <div id="q-category" class="inline-block px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full mb-4">
+                    Category
+                </div>
+                <h2 id="q-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-8 leading-relaxed">
+                    Question Text
+                </h2>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be injected here via JS -->
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex justify-end">
+                <button
+                    id="next-btn"
+                    disabled
+                    class="flex items-center justify-center py-3 px-8 rounded-xl shadow-sm text-base font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                >
+                    <span id="next-btn-text">Next Question</span>
+                    <i class="fa-solid fa-chevron-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= RESULTS SCREEN ================= -->
+    <div id="results-screen" class="hidden min-h-screen bg-slate-50 flex flex-col items-center py-10 px-4 fade-in">
+        <div class="max-w-4xl w-full">
+            
+            <!-- Results Summary Card -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-8 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-teal-400"></div>
+                
+                <i class="fa-solid fa-award text-blue-500 text-6xl mb-4"></i>
+                <h1 class="text-3xl font-extrabold text-slate-800 mb-2">Assessment Complete</h1>
+                <p class="text-xl text-slate-600 mb-6">Candidate: <span id="final-name" class="font-bold text-blue-700"></span></p>
+                
+                <div class="flex justify-center items-center space-x-8 mb-6">
+                    <div class="text-center">
+                        <p class="text-sm text-slate-500 font-medium uppercase">Final Score</p>
+                        <p class="text-4xl font-black text-slate-800"><span id="score-display">0</span> <span class="text-2xl text-slate-400">/ 30</span></p>
+                    </div>
+                    <div class="h-12 w-px bg-slate-200"></div>
+                    <div class="text-center">
+                        <p class="text-sm text-slate-500 font-medium uppercase">Percentage</p>
+                        <p id="percentage-display" class="text-4xl font-black text-blue-600">0%</p>
+                    </div>
+                </div>
+                
+                <p id="result-message" class="text-slate-600 max-w-lg mx-auto bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    Message goes here.
+                </p>
+            </div>
+
+            <!-- Detailed Review -->
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                <i class="fa-solid fa-chart-line text-blue-600 mr-2"></i>
+                Detailed Review
+            </h2>
+            
+            <div id="detailed-review" class="space-y-6">
+                <!-- Detailed results will be injected here via JS -->
+            </div>
+
+            <!-- Restart Action -->
+            <div class="mt-10 mb-20 text-center">
+                <button
+                    id="restart-btn"
+                    class="inline-flex items-center justify-center py-3 px-8 rounded-xl shadow-sm text-base font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none transition-all"
+                >
+                    <i class="fa-solid fa-rotate-right mr-2"></i>
+                    Retake Assessment
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        const questions = [
+            {
+                id: 1, category: "Nervous Tissue",
+                text: "The nervous system is primarily composed of two different cell types. What are they?",
+                options: ["Neurons and epithelial cells", "Neurons and glial cells", "Glial cells and muscle fibers", "Schwann cells and dendrites"],
+                correct: "Neurons and glial cells",
+                explanation: "The nervous system is composed of neurons (which transmit electrical signals) and glial cells (which support, nourish, and protect the neurons)."
+            },
+            {
+                id: 2, category: "PNS vs CNS",
+                text: "Which cells are responsible for producing the myelin sheath in the Peripheral Nervous System (PNS)?",
+                options: ["Oligodendrocytes", "Astrocytes", "Schwann cells", "Interneurons"],
+                correct: "Schwann cells",
+                explanation: "Schwann cells produce myelin in the PNS, whereas oligodendrocytes are responsible for producing myelin in the Central Nervous System (CNS)."
+            },
+            {
+                id: 3, category: "Reflexes",
+                text: "Which of the following describes the correct chronological sequence of a somatic reflex arc?",
+                options: ["Receptor → Sensory Neuron → Interneuron → Motor Neuron → Effector", "Receptor → Motor Neuron → Interneuron → Sensory Neuron → Effector", "Effector → Sensory Neuron → Interneuron → Motor Neuron → Receptor", "Interneuron → Receptor → Sensory Neuron → Effector → Motor Neuron"],
+                correct: "Receptor → Sensory Neuron → Interneuron → Motor Neuron → Effector",
+                explanation: "A stimulus is detected by a receptor, travels via a sensory neuron to the CNS (where an interneuron may process it), and then a motor neuron carries the response command to the effector (like a muscle)."
+            },
+            {
+                id: 4, category: "Autonomic Nervous System",
+                text: "Which division of the autonomic nervous system is responsible for the 'rest-and-digest' response, primarily utilizing acetylcholine (ACh)?",
+                options: ["Sympathetic division", "Parasympathetic division", "Somatic division", "Sensory division"],
+                correct: "Parasympathetic division",
+                explanation: "The parasympathetic division regulates 'rest-and-digest' functions. The sympathetic division handles the 'fight-or-flight' response using norepinephrine."
+            },
+            {
+                id: 5, category: "Brain Anatomy",
+                text: "The diencephalon is a critical integration center in the forebrain. Which of the following structures does it contain?",
+                options: ["Midbrain, Pons, and Medulla Oblongata", "Cerebrum and Cerebellum", "Thalamus, Hypothalamus, and Epithalamus", "Frontal, Parietal, and Occipital lobes"],
+                correct: "Thalamus, Hypothalamus, and Epithalamus",
+                explanation: "The diencephalon consists of the thalamus (relay station), hypothalamus (homeostasis), and epithalamus."
+            },
+            {
+                id: 6, category: "Sensory Organs: Vision",
+                text: "In the human eye, what is the specific visual pigment that spans the membrane of the rod photoreceptor discs?",
+                options: ["Melanin", "Rhodopsin", "Photopsin", "Corneal pigment"],
+                correct: "Rhodopsin",
+                explanation: "Rhodopsin is the highly light-sensitive receptor protein found in the rods of the retina, crucial for night vision."
+            },
+            {
+                id: 7, category: "Sensory Organs: Balance",
+                text: "Where are the primary receptors for balance perception (detecting head movement and spatial position) located?",
+                options: ["Cochlea and auditory nerve", "Semicircular canals, utricle, and saccule", "Tympanic membrane and ossicles", "Eustachian tube"],
+                correct: "Semicircular canals, utricle, and saccule",
+                explanation: "The semicircular canals detect dynamic rotational movements, while the utricle and saccule (containing otoliths) detect static head position and linear acceleration."
+            },
+            {
+                id: 8, category: "Sensory Organs: Hearing",
+                text: "High-frequency sounds are detected at the base of this structure, while low-frequency sounds are detected at its apex. Which structure is it?",
+                options: ["Tympanic membrane", "Semicircular canals", "Cochlea", "Auditory ossicles"],
+                correct: "Cochlea",
+                explanation: "The cochlea contains the basilar membrane, which resonates at different frequencies along its length, allowing us to distinguish pitch."
+            },
+            {
+                id: 9, category: "Sensory Organs: Skin",
+                text: "Skin receptors are unevenly distributed across the human body. Which statement accurately describes temperature receptors (thermoceptors)?",
+                options: ["They detect absolute temperature, not relative changes.", "There are more warm receptors on the back and more cold receptors on the hands.", "They detect changes in temperature, and there are more cold receptors on the back.", "Pain receptors always act as the primary temperature receptors."],
+                correct: "They detect changes in temperature, and there are more cold receptors on the back.",
+                explanation: "Thermoceptors are sensitive to changes in temperature rather than absolute values. Their distribution varies, with cold receptors being more numerous, particularly on the back."
+            },
+            {
+                id: 10, category: "Disorders",
+                text: "Which neurodegenerative disorder is characterized by the death of neurons that produce dopamine and norepinephrine, leading to symptoms like muscle tremors and balance issues?",
+                options: ["Meningitis", "Encephalitis", "Parkinson’s disease", "Multiple Sclerosis"],
+                correct: "Parkinson’s disease",
+                explanation: "Parkinson's disease is caused by the degeneration of dopamine-producing neurons in the brain, which severely affects motor control and coordination."
+            },
+            {
+                id: 11, category: "Nerve Impulses",
+                text: "Which mechanism is primarily responsible for actively maintaining the resting membrane potential of a neuron?",
+                options: ["Voltage-gated calcium channels", "The sodium-potassium pump", "Ligand-gated sodium channels", "Myelin sheath insulation"],
+                correct: "The sodium-potassium pump",
+                explanation: "The sodium-potassium pump actively transports 3 Na+ out and 2 K+ into the cell, maintaining the electrochemical gradient necessary for the resting potential."
+            },
+            {
+                id: 12, category: "Action Potential",
+                text: "During the depolarization phase of an action potential, what happens across the neuron's membrane?",
+                options: ["Potassium channels open, and K+ rushes into the cell.", "Sodium channels open, and Na+ rushes into the cell.", "Calcium channels open, and Ca2+ leaves the cell.", "The sodium-potassium pump stops functioning."],
+                correct: "Sodium channels open, and Na+ rushes into the cell.",
+                explanation: "Depolarization is caused by the sudden opening of voltage-gated sodium channels, allowing positively charged Na+ ions to flood into the neuron."
+            },
+            {
+                id: 13, category: "Synapses",
+                text: "How do nerve impulses typically cross a chemical synapse from a presynaptic to a postsynaptic neuron?",
+                options: ["Through direct electrical gap junctions.", "By continuous propagation along the myelin sheath.", "Via neurotransmitters released into the synaptic cleft.", "By physical fusion of the two neurons' membranes."],
+                correct: "Via neurotransmitters released into the synaptic cleft.",
+                explanation: "At a chemical synapse, the arrival of an action potential triggers the release of neurotransmitters, which cross the cleft and bind to ligand-gated receptors on the target cell."
+            },
+            {
+                id: 14, category: "Spinal Cord Anatomy",
+                text: "In the cross-section of a human spinal cord, how are the gray matter and white matter arranged?",
+                options: ["Gray matter is on the outside, white matter is on the inside.", "White matter forms a butterfly shape inside the gray matter.", "Gray matter is centrally located (butterfly shape), surrounded by white matter.", "They are randomly intermingled throughout the spinal cord."],
+                correct: "Gray matter is centrally located (butterfly shape), surrounded by white matter.",
+                explanation: "Unlike the brain, the spinal cord's gray matter (containing cell bodies) is on the inside, while the white matter (myelinated tracts) surrounds it."
+            },
+            {
+                id: 15, category: "Reflexes",
+                text: "Why are somatic reflexes, like pulling your hand away from a hot stove, so rapid?",
+                options: ["They involve conscious thought processing in the cerebral cortex.", "The signal bypasses the peripheral nervous system entirely.", "The response is generated in the spinal cord without waiting for brain processing.", "The receptors themselves contract the muscles directly."],
+                correct: "The response is generated in the spinal cord without waiting for brain processing.",
+                explanation: "Reflex arcs process information at the level of the spinal cord (or brainstem), allowing for an immediate, automated protective response before the brain becomes consciously aware of the pain."
+            },
+            {
+                id: 16, category: "Brain Anatomy",
+                text: "Which part of the brain is primarily responsible for coordinating voluntary movements, balance, and posture?",
+                options: ["Cerebrum", "Hypothalamus", "Medulla Oblongata", "Cerebellum"],
+                correct: "Cerebellum",
+                explanation: "The cerebellum, located at the back of the brain, is essential for fine-tuning motor activity, ensuring smooth, coordinated movements and maintaining balance."
+            },
+            {
+                id: 17, category: "Brain Anatomy",
+                text: "What is the primary function of the corpus callosum?",
+                options: ["It produces cerebrospinal fluid.", "It connects the left and right cerebral hemispheres, allowing communication.", "It regulates autonomic functions like heart rate.", "It acts as a relay station for sensory information."],
+                correct: "It connects the left and right cerebral hemispheres, allowing communication.",
+                explanation: "The corpus callosum is a thick band of nerve fibers that bridges the two cerebral hemispheres, enabling them to share information."
+            },
+            {
+                id: 18, category: "Brainstem",
+                text: "Which structure of the brainstem contains vital centers for regulating cardiovascular and respiratory functions?",
+                options: ["Thalamus", "Medulla Oblongata", "Midbrain", "Epithalamus"],
+                correct: "Medulla Oblongata",
+                explanation: "The medulla oblongata, the lower half of the brainstem, controls involuntary, life-sustaining functions such as breathing, heart rate, and blood pressure."
+            },
+            {
+                id: 19, category: "Autonomic Nervous System",
+                text: "During a 'fight-or-flight' response, which neurotransmitter is primarily utilized by the sympathetic division of the ANS?",
+                options: ["Acetylcholine", "Serotonin", "Norepinephrine", "GABA"],
+                correct: "Norepinephrine",
+                explanation: "The sympathetic nervous system uses norepinephrine (noradrenaline) at its target organs to stimulate the 'fight-or-flight' response."
+            },
+            {
+                id: 20, category: "Sensory Organs: Vision",
+                text: "Which part of the eye is a pigmented muscle that regulates the amount of light entering the eye by adjusting pupil size?",
+                options: ["Cornea", "Retina", "Lens", "Iris"],
+                correct: "Iris",
+                explanation: "The iris is the colored part of the eye consisting of smooth muscles that contract or dilate to change the size of the pupil, thus regulating light entry."
+            },
+            {
+                id: 21, category: "Sensory Organs: Vision",
+                text: "What causes the 'blind spot' in the human visual field?",
+                options: ["A high concentration of cones but no rods.", "The area where the optic nerve exits the retina, lacking photoreceptors.", "Damage to the cornea from UV light.", "The shadow cast by the lens onto the retina."],
+                correct: "The area where the optic nerve exits the retina, lacking photoreceptors.",
+                explanation: "The optic disc is the point where ganglion cell axons leave the eye to form the optic nerve. Because there are no rods or cones here, it creates a blind spot."
+            },
+            {
+                id: 22, category: "Sensory Organs: Hearing",
+                text: "What is the correct sequence of auditory ossicles transmitting vibrations from the tympanic membrane to the inner ear?",
+                options: ["Incus → Malleus → Stapes", "Stapes → Incus → Malleus", "Malleus → Incus → Stapes", "Malleus → Stapes → Incus"],
+                correct: "Malleus → Incus → Stapes",
+                explanation: "Vibrations pass from the eardrum to the malleus (hammer), then the incus (anvil), and finally the stapes (stirrup), which presses against the oval window of the cochlea."
+            },
+            {
+                id: 23, category: "Sensory Organs: Hearing",
+                text: "According to your course materials, prolonged exposure to sounds at or above what decibel level can risk hearing loss and nervous system damage?",
+                options: ["30-40 dB", "50-60 dB", "70-80 dB", "135-150 dB"],
+                correct: "70-80 dB",
+                explanation: "While normal speech is around 50 dB and the pain threshold is 135 dB, prolonged exposure to sounds at 70-80 dB or higher can begin to cause hearing damage over time."
+            },
+            {
+                id: 24, category: "Chemical Sensation",
+                text: "For olfactory receptors in the nasal cavity to detect an odor, what must first happen to the odorant molecules?",
+                options: ["They must be heated by the nasal conchae.", "They must be converted into light energy.", "They must dissolve in the mucus lining the nasal cavity.", "They must bind directly to red blood cells."],
+                correct: "They must dissolve in the mucus lining the nasal cavity.",
+                explanation: "Olfactory receptors are chemoreceptors. For chemicals in the air to be detected, they must dissolve in the watery mucus layer to interact with the receptor cilia."
+            },
+            {
+                id: 25, category: "Chemical Sensation",
+                text: "Which of the following are the four basic tastes traditionally recognized by the receptors in the tongue grooves?",
+                options: ["Sweet, salty, spicy, savory", "Sweet, salty, bitter, sour", "Bitter, sour, metallic, sweet", "Salty, umami, spicy, bitter"],
+                correct: "Sweet, salty, bitter, sour",
+                explanation: "As outlined in the summary materials, the four traditional basic tastes detected by taste buds are sweet, salty, bitter, and sour."
+            },
+            {
+                id: 26, category: "Sensory Organs: Pain",
+                text: "Pain receptors are found in almost all tissues. What type of nerve endings act as pain receptors, and what primarily stimulates them?",
+                options: ["Encapsulated nerve endings stimulated by light pressure.", "Free nerve endings stimulated by tissue damage.", "Merkel discs stimulated by temperature drops.", "Pacinian corpuscles stimulated by deep vibrations."],
+                correct: "Free nerve endings stimulated by tissue damage.",
+                explanation: "Pain is primarily detected by bare or 'free' nerve endings that respond to chemicals released by damaged tissues, extreme temperatures, or intense mechanical stimuli."
+            },
+            {
+                id: 27, category: "Disorders",
+                text: "What causes Meningitis?",
+                options: ["Degeneration of dopamine-producing neurons.", "A bacterial or viral infection inflaming the meninges.", "Demyelination of axons in the central nervous system.", "Lack of blood supply to the brain tissue."],
+                correct: "A bacterial or viral infection inflaming the meninges.",
+                explanation: "Meningitis is a potentially fatal inflammation of the meninges (the membranes surrounding the brain and spinal cord) usually caused by a viral or bacterial infection."
+            },
+            {
+                id: 28, category: "Proprioception",
+                text: "Which receptors are responsible for detecting changes in muscle state, providing the CNS with information for posture and movement?",
+                options: ["Thermoceptors", "Otoliths", "Muscle and tendon receptors", "Olfactory receptors"],
+                correct: "Muscle and tendon receptors",
+                explanation: "Muscle spindles and Golgi tendon organs (muscle and tendon receptors) monitor muscle length and tension, giving the brain essential proprioceptive feedback."
+            },
+            {
+                id: 29, category: "Nerve Conduction",
+                text: "How does impulse transmission in a myelinated axon compare to that in an unmyelinated (bare) axon?",
+                options: ["It is slower because the myelin acts as a resistor.", "It jumps from gap to gap (nodes of Ranvier), making it significantly faster.", "It travels continuously along the entire membrane, making it smoother.", "It can travel in both directions simultaneously."],
+                correct: "It jumps from gap to gap (nodes of Ranvier), making it significantly faster.",
+                explanation: "In myelinated axons, action potentials 'jump' between the unmyelinated nodes of Ranvier (saltatory conduction), which is much faster than continuous point-to-point propagation."
+            },
+            {
+                id: 30, category: "Spinal Nerves",
+                text: "How many pairs of spinal nerves are there in the human body, innervating different dermatomes?",
+                options: ["12 pairs", "24 pairs", "31 pairs", "43 pairs"],
+                correct: "31 pairs",
+                explanation: "There are 31 pairs of spinal nerves that emerge from the spinal cord, each serving a specific region (dermatome) of the body."
+            }
+        ];
+
+        // State variables
+        let currentQIndex = 0;
+        let studentName = '';
+        let answers = {};
+        let score = 0;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        
+        const startForm = document.getElementById('start-form');
+        const nameInput = document.getElementById('student-name');
+        
+        const displayName = document.getElementById('display-name');
+        const currentQNum = document.getElementById('current-q-num');
+        const totalQNum = document.getElementById('total-q-num');
+        const progressBar = document.getElementById('progress-bar');
+        const qCategory = document.getElementById('q-category');
+        const qText = document.getElementById('q-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnText = document.getElementById('next-btn-text');
+
+        // Init totals
+        document.getElementById('total-q-num').textContent = questions.length;
+
+        // --- Event Listeners ---
+        startForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            if (name) {
+                studentName = name;
+                startQuiz();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQIndex < questions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                calculateScore();
+                showResults();
+            }
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', restartQuiz);
+
+        // --- Core Functions ---
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            displayName.textContent = studentName;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const currentQ = questions[currentQIndex];
+            
+            // Update Progress & Headers
+            currentQNum.textContent = currentQIndex + 1;
+            const progressPercentage = (currentQIndex / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            
+            qCategory.textContent = currentQ.category;
+            qText.textContent = currentQ.text;
+            
+            // Check if we are at the last question
+            nextBtnText.textContent = currentQIndex === questions.length - 1 ? 'Finish Assessment' : 'Next Question';
+            
+            // Render Options
+            optionsContainer.innerHTML = '';
+            const savedAnswer = answers[currentQIndex];
+            
+            currentQ.options.forEach((option) => {
+                const isSelected = savedAnswer === option;
+                
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-4 rounded-xl border-2 ${
+                    isSelected 
+                        ? 'border-blue-500 bg-blue-50 text-blue-800 font-medium shadow-sm' 
+                        : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-600'
+                }`;
+                
+                // Construct the inside of the button
+                btn.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center mr-4 flex-shrink-0 ${isSelected ? 'border-blue-500' : 'border-slate-300'}">
+                            ${isSelected ? '<div class="w-3 h-3 rounded-full bg-blue-500"></div>' : ''}
+                        </div>
+                        <span class="text-base">${option}</span>
+                    </div>
+                `;
+                
+                btn.onclick = () => selectAnswer(option);
+                optionsContainer.appendChild(btn);
+            });
+            
+            // Enable/Disable next button
+            nextBtn.disabled = savedAnswer === undefined;
+        }
+
+        function selectAnswer(option) {
+            answers[currentQIndex] = option;
+            renderQuestion(); // Re-render to update UI highlighting
+        }
+
+        function calculateScore() {
+            score = 0;
+            questions.forEach((q, index) => {
+                if (answers[index] === q.correct) {
+                    score++;
+                }
+            });
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            // Update Summary Card
+            document.getElementById('final-name').textContent = studentName;
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('percentage-display').textContent = `${percentage}%`;
+            
+            let resultMessage = "";
+            if (percentage >= 90) resultMessage = "Excellent work! You have a deep understanding of the nervous system.";
+            else if (percentage >= 70) resultMessage = "Good job! You have a solid grasp of the material, but there's room for review.";
+            else resultMessage = "Keep studying! Review the course materials and try again to improve your understanding.";
+            
+            document.getElementById('result-message').textContent = resultMessage;
+
+            // Generate Detailed Review
+            const reviewContainer = document.getElementById('detailed-review');
+            reviewContainer.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const userAnswer = answers[index];
+                const isCorrect = userAnswer === q.correct;
+                
+                const cardHTML = `
+                    <div class="bg-white rounded-xl shadow-sm border-l-4 p-6 ${isCorrect ? 'border-green-500' : 'border-red-500'}">
+                        <div class="flex items-start mb-4">
+                            <div class="mr-4 mt-1">
+                                ${isCorrect 
+                                    ? '<i class="fa-solid fa-circle-check text-green-500 text-2xl"></i>' 
+                                    : '<i class="fa-solid fa-circle-xmark text-red-500 text-2xl"></i>'
+                                }
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1">Question ${index + 1} • ${q.category}</p>
+                                <p class="text-lg font-medium text-slate-800">${q.text}</p>
+                            </div>
+                        </div>
+
+                        <div class="ml-10 grid gap-3 md:grid-cols-2">
+                            <div class="p-4 rounded-lg border ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}">
+                                <p class="text-xs font-bold text-slate-500 uppercase mb-1">Your Answer</p>
+                                <p class="font-medium ${isCorrect ? 'text-green-800' : 'text-red-800'}">
+                                    ${userAnswer || "No answer provided"}
+                                </p>
+                            </div>
+
+                            ${!isCorrect ? `
+                                <div class="p-4 rounded-lg border bg-blue-50 border-blue-200">
+                                    <p class="text-xs font-bold text-slate-500 uppercase mb-1">Correct Answer</p>
+                                    <p class="font-medium text-blue-800">${q.correct}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="ml-10 mt-4 p-4 bg-slate-50 rounded-lg text-sm text-slate-600 border border-slate-100">
+                            <strong class="text-slate-700">Explanation:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+                reviewContainer.innerHTML += cardHTML;
+            });
+        }
+
+        function restartQuiz() {
+            currentQIndex = 0;
+            answers = {};
+            score = 0;
+            nameInput.value = '';
+            
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
